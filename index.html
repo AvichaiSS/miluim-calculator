@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מחשבון מענקי מילואים 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;700&display=swap');
+        body { font-family: 'Assistant', sans-serif; background-color: #f0f2f5; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-3xl mx-auto bg-white shadow-2xl rounded-3xl overflow-hidden">
+        <div class="bg-gradient-to-r from-green-800 to-green-700 text-white p-8 text-center">
+            <h1 class="text-3xl font-bold">מחשבון מענקי מילואים 2025</h1>
+            <p class="text-lg opacity-90 mt-2">חישוב תגמולי צה"ל (מופת) ומענקי רשות המסים</p>
+        </div>
+
+        <div class="p-6 md:p-10 space-y-8">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-gray-50 p-5 rounded-2xl border border-gray-200">
+                    <label class="block font-bold text-gray-700 mb-2 text-lg">באיזה מערך שירתת?</label>
+                    <select id="sector" class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500">
+                        <option value="133.33">מערך לוחם (133.33 ₪ ליום)</option>
+                        <option value="60">מערך הגמ"ר (60 ₪ ליום)</option>
+                        <option value="40">שאר המערכים / עורפי (40 ₪ ליום)</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-between bg-blue-50 p-5 rounded-2xl border border-blue-100">
+                    <label class="font-bold text-blue-900 leading-tight">זכאות לוותק:<br><span class="text-xs font-normal text-blue-700">31 ימים בין 2023 לסוף 2024</span></label>
+                    <input type="checkbox" id="seniority" checked class="w-8 h-8 accent-blue-600 cursor-pointer">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-gray-50 p-5 rounded-2xl border border-gray-200">
+                    <label class="block font-bold text-gray-700 mb-1">סה"כ ימי מילואים ב-2025:</label>
+                    <p class="text-xs text-gray-500 mb-2">(כולל שגרה וחירום - עבור רשות המסים)</p>
+                    <input type="number" id="totalDays" min="0" placeholder="0" class="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 text-xl font-bold">
+                </div>
+                <div class="bg-gray-50 p-5 rounded-2xl border border-gray-200">
+                    <label class="block font-bold text-gray-700 mb-1">מתוכם ימי צו 8 (חירום):</label>
+                    <p class="text-xs text-gray-500 mb-2">(עבור חלקים א' ו-ג' של המענק המיוחד)</p>
+                    <input type="number" id="tzav8Days" min="0" placeholder="0" class="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 text-xl font-bold">
+                </div>
+            </div>
+
+            <button onclick="calculateAllGrants()" class="w-full bg-green-700 hover:bg-green-800 text-white font-black py-5 rounded-2xl transition-all text-xl shadow-lg transform hover:scale-[1.02] active:scale-95">
+                חשב את כלל המענקים
+            </button>
+
+            <div id="results" class="hidden space-y-6">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+                        <h3 class="font-bold text-gray-800 mb-3 border-b pb-2">תגמול מיוחד (צה"ל)</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between"><span>חלק א' (1-31):</span><span id="resPart1" class="font-bold">0 ₪</span></div>
+                            <div class="flex justify-between"><span>חלק ב' (32-60):</span><span id="resPart2" class="font-bold">0 ₪</span></div>
+                            <div class="flex justify-between"><span>חלק ג' (61+):</span><span id="resPart3" class="font-bold">0 ₪</span></div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
+                        <h3 class="font-bold text-gray-800 mb-3 border-b pb-2">תגמול נוסף (מסים)</h3>
+                        <p id="taxBracketLabel" class="text-xs text-blue-700 mb-2">מדרגת זיכוי</p>
+                        <p id="resTax" class="text-2xl font-black text-blue-900">0 ₪</p>
+                    </div>
+                </div>
+
+                <div class="bg-green-100 p-8 rounded-3xl border-2 border-green-500 text-center shadow-inner">
+                    <p class="text-xl text-green-800 font-bold">סך המענקים הצפוי:</p>
+                    <p id="totalResult" class="text-5xl font-black text-green-900 my-2">0 ₪</p>
+                    <p class="text-sm text-green-700 opacity-80">הסכום משלב את תגמולי מופת ורשות המסים</p>
+                </div>
+
+                <div class="bg-yellow-50 p-4 rounded-xl border border-yellow-200 text-yellow-800 text-sm text-center">
+                   <strong>* המחשבון מהווה סימולציה בלבד ואינו מחליף את נתוני המערכת הרשמיים של צה"ל.</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-100 p-4 text-center text-xs text-gray-500 border-t">
+            © 2026 מחשבון מילואים עצמאי | * המחשבון מהווה סימולציה בלבד ואינו מחליף את נתוני המערכת הרשמיים של צה"ל.
+        </div>
+    </div>
+
+    <script>
+        function calculateAllGrants() {
+            const hasSeniority = document.getElementById('seniority').checked;
+            const sectorRate = parseFloat(document.getElementById('sector').value);
+            const totalDays = parseFloat(document.getElementById('totalDays').value) || 0;
+            const tzav8Days = parseFloat(document.getElementById('tzav8Days').value) || 0;
+
+            let part1 = 0, part2 = 0, part3 = 0;
+
+            for (let i = 1; i <= totalDays; i++) {
+                let isTzav8 = i <= tzav8Days;
+                if (i <= 31) {
+                    if (hasSeniority && isTzav8) part1 += sectorRate;
+                } else if (i <= 60) {
+                    part2 += 133.33;
+                } else {
+                    if (hasSeniority && isTzav8) part3 += sectorRate;
+                }
+            }
+
+            let taxGrant = 0;
+            let bracketText = "לא הגעת למדרגת זיכוי";
+            if (totalDays >= 37) { taxGrant = 5808; bracketText = "מדרגה ד' (37+ ימים)"; }
+            else if (totalDays >= 20) { taxGrant = 4356; bracketText = "מדרגה ג' (20-36.5 ימים)"; }
+            else if (totalDays >= 15) { taxGrant = 2904; bracketText = "מדרגה ב' (15-19.5 ימים)"; }
+            else if (totalDays >= 10) { taxGrant = 1452; bracketText = "מדרגה א' (10-14.5 ימים)"; }
+
+            document.getElementById('resPart1').innerText = Math.floor(part1).toLocaleString() + ' ₪';
+            document.getElementById('resPart2').innerText = Math.floor(part2).toLocaleString() + ' ₪';
+            document.getElementById('resPart3').innerText = Math.floor(part3).toLocaleString() + ' ₪';
+            document.getElementById('resTax').innerText = taxGrant.toLocaleString() + ' ₪';
+            document.getElementById('taxBracketLabel').innerText = bracketText;
+
+            const finalTotal = part1 + part2 + part3 + taxGrant;
+            document.getElementById('totalResult').innerText = Math.floor(finalTotal).toLocaleString() + ' ₪';
+            
+            document.getElementById('results').classList.remove('hidden');
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
